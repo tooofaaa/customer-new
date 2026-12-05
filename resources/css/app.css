@@ -1,0 +1,159 @@
+@import './design-tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@theme {
+    --color-surface-canvas: hsl(var(--surface-canvas));
+    --color-surface-page: hsl(var(--surface-page));
+    --color-surface-base: hsl(var(--surface-base));
+    --color-surface-raised: hsl(var(--surface-raised));
+    --color-surface-overlay: hsl(var(--surface-overlay));
+    --color-surface-sunken: hsl(var(--surface-sunken));
+    --color-border: hsl(var(--border-subtle));
+    --color-border-strong: hsl(var(--border-strong));
+    --color-text-primary: hsl(var(--text-primary));
+    --color-text-secondary: hsl(var(--text-secondary));
+    --color-text-tertiary: hsl(var(--text-tertiary));
+    --color-brand: hsl(var(--accent));
+    --color-brand-hover: hsl(var(--accent-hover));
+    --color-brand-soft: hsl(var(--accent-soft));
+    --color-brand-solid: hsl(var(--accent-solid));
+    --shadow-xs: var(--ds-shadow-sm);
+    --shadow-sm: var(--ds-shadow-sm);
+    --shadow-md: var(--ds-shadow-md);
+    --shadow-lg: var(--ds-shadow-lg);
+}
+
+@layer base {
+    html, body {
+        @apply bg-surface-canvas text-text-primary antialiased;
+        font-family: 'Inter', 'Figtree', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+        @apply border-border;
+    }
+}
+
+@layer components {
+    /* Sidebar nav rail */
+    .nav-rail {
+        @apply flex flex-col w-14 shrink-0 bg-surface-base border-r border-border h-full;
+    }
+
+    .nav-rail-item {
+        @apply flex items-center justify-center w-10 h-10 mx-auto rounded-lg text-text-tertiary hover:bg-surface-overlay hover:text-text-primary transition-colors cursor-pointer;
+    }
+
+    .nav-rail-item.active {
+        @apply bg-brand-soft text-brand;
+    }
+
+    /* Sidebar panel */
+    .nav-panel {
+        @apply flex flex-col w-52 shrink-0 bg-surface-base border-r border-border h-full overflow-y-auto;
+    }
+
+    .nav-panel-item {
+        @apply flex items-center gap-2 px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-overlay hover:text-text-primary rounded-md mx-2 transition-colors cursor-pointer;
+    }
+
+    .nav-panel-item.active {
+        @apply bg-brand-soft text-brand font-medium;
+    }
+
+    /* Cards */
+    .card {
+        @apply bg-surface-raised border border-border rounded-xl p-5 shadow-xs;
+    }
+
+    /* Buttons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+    }
+
+    .btn-primary {
+        @apply btn bg-brand-solid text-white hover:bg-brand-hover focus-visible:ring-brand;
+    }
+
+    .btn-secondary {
+        @apply btn bg-surface-overlay text-text-primary hover:bg-surface-sunken border border-border;
+    }
+
+    .btn-ghost {
+        @apply btn text-text-secondary hover:bg-surface-overlay hover:text-text-primary;
+    }
+
+    .btn-danger {
+        @apply btn bg-status-danger/10 text-status-danger hover:bg-status-danger/20;
+    }
+
+    /* Form inputs */
+    .input {
+        @apply w-full px-3 py-2 text-sm bg-surface-canvas border border-border rounded-lg text-text-primary placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-shadow;
+    }
+
+    /* Badges */
+    .badge {
+        @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full;
+    }
+
+    .badge-success { @apply badge bg-status-success/10 text-status-success; }
+    .badge-warning { @apply badge bg-status-warning/10 text-status-warning; }
+    .badge-danger { @apply badge bg-status-danger/10 text-status-danger; }
+    .badge-info { @apply badge bg-status-info/10 text-status-info; }
+    .badge-neutral { @apply badge bg-surface-overlay text-text-secondary; }
+
+    /* Tables */
+    .table-wrapper {
+        @apply overflow-x-auto rounded-xl border border-border;
+    }
+
+    .table {
+        @apply w-full text-sm;
+    }
+
+    .table th {
+        @apply px-4 py-2.5 text-left text-xs font-medium text-text-tertiary bg-surface-base border-b border-border uppercase tracking-wide;
+    }
+
+    .table td {
+        @apply px-4 py-3 text-text-primary border-b border-border last:border-0;
+    }
+
+    .table tr:hover td {
+        @apply bg-surface-overlay;
+    }
+
+    /* Stat cards */
+    .stat-card {
+        @apply card flex flex-col gap-1;
+    }
+
+    .stat-label {
+        @apply text-xs font-medium text-text-tertiary uppercase tracking-wide;
+    }
+
+    .stat-value {
+        @apply text-2xl font-bold text-text-primary;
+    }
+
+    .stat-delta {
+        @apply text-xs text-text-secondary;
+    }
+
+    /* Status indicator */
+    .status-dot {
+        @apply inline-block w-1.5 h-1.5 rounded-full;
+    }
+
+    /* Section header */
+    .section-header {
+        @apply flex items-center justify-between mb-4;
+    }
+
+    .section-title {
+        @apply text-base font-semibold text-text-primary;
+    }
+}

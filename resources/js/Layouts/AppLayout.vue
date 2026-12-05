@@ -31,10 +31,10 @@ const sections = [
         icon: Package,
         label: 'Products',
         items: [
-            { label: 'Browse Catalog', href: '#' },
-            { label: 'Suppliers', href: '#' },
-            { label: 'Wishlist', href: '#' },
-            { label: 'Reorder Lists', href: '#' },
+            { label: 'Browse Catalog',  href: route('products.index') },
+            { label: 'Suppliers',       href: route('products.index') },
+            { label: 'Wishlist',        href: route('products.index') },
+            { label: 'Reorder Lists',   href: route('products.index') },
         ]
     },
     {
@@ -42,9 +42,9 @@ const sections = [
         icon: ShoppingCart,
         label: 'Orders',
         items: [
-            { label: 'My Orders', href: '#' },
-            { label: 'Pending', href: '#' },
-            { label: 'Returns', href: '#' },
+            { label: 'My Orders',   href: route('orders.index') },
+            { label: 'Pending',     href: route('orders.index') },
+            { label: 'Returns',     href: route('orders.index') },
         ]
     },
     {
@@ -52,10 +52,10 @@ const sections = [
         icon: Wallet,
         label: 'Wallet',
         items: [
-            { label: 'Balance', href: '#' },
-            { label: 'Transactions', href: '#' },
-            { label: 'Top Up', href: '#' },
-            { label: 'Withdraw', href: '#' },
+            { label: 'Balance',         href: route('wallet.index') },
+            { label: 'Transactions',    href: route('wallet.index') },
+            { label: 'Top Up',          href: route('wallet.index') },
+            { label: 'Withdraw',        href: route('wallet.index') },
         ]
     },
     {
@@ -63,9 +63,9 @@ const sections = [
         icon: Star,
         label: 'Membership',
         items: [
-            { label: 'My Tier', href: '#' },
-            { label: 'Benefits', href: '#' },
-            { label: 'Progress', href: '#' },
+            { label: 'My Tier',     href: route('membership.index') },
+            { label: 'Benefits',    href: route('membership.index') },
+            { label: 'Progress',    href: route('membership.index') },
         ]
     },
     {
@@ -73,9 +73,8 @@ const sections = [
         icon: Warehouse,
         label: 'Warehouse',
         items: [
-            { label: 'Book Space', href: '#' },
-            { label: 'My Bookings', href: '#' },
-            { label: 'Zones', href: '#' },
+            { label: 'Book Space',  href: route('warehouse.index') },
+            { label: 'My Bookings', href: route('warehouse.index') },
         ]
     },
     {
@@ -83,8 +82,8 @@ const sections = [
         icon: HelpCircle,
         label: 'Support',
         items: [
-            { label: 'Tickets', href: '#' },
-            { label: 'Create Ticket', href: '#' },
+            { label: 'Tickets',         href: route('support.index') },
+            { label: 'Create Ticket',   href: route('support.index') },
         ]
     },
 ];
@@ -93,6 +92,18 @@ const activeItems = computed(() => {
     const s = sections.find(s => s.id === activeSection.value);
     return s?.items ?? [];
 });
+
+// Auto-detect active section from current URL
+function detectSectionFromUrl() {
+    const path = window.location.pathname;
+    if (path.startsWith('/products') || path.startsWith('/suppliers')) return 'products';
+    if (path.startsWith('/orders') || path.startsWith('/checkout') || path.startsWith('/cart')) return 'orders';
+    if (path.startsWith('/wallet')) return 'wallet';
+    if (path.startsWith('/membership')) return 'membership';
+    if (path.startsWith('/warehouse')) return 'warehouse';
+    if (path.startsWith('/support') || path.startsWith('/notifications')) return 'support';
+    return 'dashboard';
+}
 
 function setSection(id) {
     activeSection.value = id;
@@ -107,6 +118,9 @@ function logout() {
 }
 
 onMounted(() => {
+    // Set active section based on current URL
+    activeSection.value = detectSectionFromUrl();
+
     const id = user.value?.id;
     if (!id) {
         return;

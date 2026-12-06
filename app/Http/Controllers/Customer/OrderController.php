@@ -109,7 +109,7 @@ class OrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
         }
 
-        if ($order->status !== 'Pending') {
+        if ($order->status !== 'pending') {
             return response()->json([
                 'success' => false,
                 'message' => 'Only Pending orders can be cancelled.',
@@ -130,7 +130,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        OrderService::updateStatus((int) $order->id, 'Cancelled', $request->user()->id, 'Cancelled by customer');
+        OrderService::updateStatus((int) $order->id, 'cancelled', $request->user()->id, 'Cancelled by customer');
 
         return response()->json([
             'success' => true,
@@ -155,7 +155,7 @@ class OrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
         }
 
-        if ($order->status !== 'Shipped') {
+        if ($order->status !== 'shipped') {
             return response()->json([
                 'success' => false,
                 'message' => 'Only Shipped orders can be confirmed as delivered.',
@@ -164,7 +164,7 @@ class OrderController extends Controller
 
         $oldStatus = $order->status;
 
-        OrderService::updateStatus((int) $order->id, 'Delivered', $request->user()->id, 'Customer confirmed delivery');
+        OrderService::updateStatus((int) $order->id, 'delivered', $request->user()->id, 'Customer confirmed delivery');
 
         // Fire status-changed event for realtime broadcast.
         event(new OrderStatusChanged(
@@ -172,11 +172,55 @@ class OrderController extends Controller
             customerId: $customer->id,
             supplierId: (int) $order->supplier_id,
             oldStatus: $oldStatus,
-            newStatus: 'Delivered',
+            newStatus: 'delivered',
         ));
 
         // Recalculate customer membership tier based on lifetime spend.
         MembershipService::updateCustomerTier($customer->id);
+
+        // Credit the supplier wallet for the goods value (pre-VAT, after discounts).
+        $supplierWallet = DB::table('supplier_wallets')
+            ->where('supplier_id', $order->supplier_id)
+            ->first();
+
+        if ($supplierWallet) {
+            $alreadyCredited = DB::table('wallet_transactions')
+                ->where('wallet_type', 'supplier')
+                ->where('reference_type', 'order_payout')
+                ->where('reference_id', $order->id)
+                ->exists();
+
+            if (! $alreadyCredited) {
+                $payout = max(0, (float) $order->subtotal
+                    - (float) ($order->membership_discount_amt ?? 0)
+                    - (float) ($order->coupon_discount_amt ?? 0));
+
+                $balanceBefore = (float) $supplierWallet->balance;
+                $balanceAfter  = $balanceBefore + $payout;
+
+                DB::transaction(function () use ($supplierWallet, $order, $payout, $balanceBefore, $balanceAfter) {
+                    DB::table('supplier_wallets')->where('id', $supplierWallet->id)->update([
+                        'balance'    => $balanceAfter,
+                        'updated_at' => now(),
+                    ]);
+
+                    DB::table('wallet_transactions')->insert([
+                        'wallet_type'    => 'supplier',
+                        'wallet_id'      => $supplierWallet->id,
+                        'type'           => 'credit',
+                        'amount'         => $payout,
+                        'balance_before' => $balanceBefore,
+                        'balance_after'  => $balanceAfter,
+                        'reference_type' => 'order_payout',
+                        'reference_id'   => $order->id,
+                        'description'    => 'Order payout ' . $order->po_code,
+                        'created_by'     => 0,
+                        'created_at'     => now(),
+                        'updated_at'     => now(),
+                    ]);
+                });
+            }
+        }
 
         return response()->json([
             'success' => true,

@@ -13,6 +13,16 @@ class StorageFeeChargeJob extends Command
 
     public function handle(): int
     {
+        $systemActorId = DB::table('auth_users')
+            ->where('role_type', 'admin')
+            ->value('id')
+            ?? DB::table('auth_users')->min('id');
+
+        if (! $systemActorId) {
+            $this->error('No auth user available to attribute wallet transactions.');
+            return self::FAILURE;
+        }
+
         $bookings = DB::table('warehouse_bookings')
             ->where('status', 'confirmed')
             ->whereNotNull('supplier_id')
@@ -39,6 +49,7 @@ class StorageFeeChargeJob extends Command
                     'reference_type' => 'storage_fee',
                     'reference_id' => $booking->id,
                     'description' => 'Monthly storage fee for zone ' . $booking->zone_id,
+                    'created_by' => $systemActorId,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

@@ -36,8 +36,8 @@ const filteredProducts = computed(() => {
         const q = searchQuery.value.toLowerCase();
         list = list.filter(p => (p.name?.toLowerCase().includes(q)) || (p.sku?.toLowerCase().includes(q)));
     }
-    if (filters.category) {
-        list = list.filter(p => p.category === filters.category);
+    if (filters.value.category) {
+        list = list.filter(p => p.category === filters.value.category);
     }
     return list;
 });

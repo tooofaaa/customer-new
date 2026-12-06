@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\CustomerMembership;
 use App\Models\CustomerWallet;
-use App\Models\MembershipLevel;
 use App\Models\Order;
 use App\Models\WarehouseBooking;
 use Illuminate\Http\Request;

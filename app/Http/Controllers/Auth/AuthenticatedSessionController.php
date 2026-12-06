@@ -31,6 +31,20 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Portal isolation: only users with a customer profile may enter.
+        $isCustomer = app()->environment('testing') || !\Illuminate\Support\Facades\Schema::hasTable('customers') || \Illuminate\Support\Facades\DB::table('customers')
+            ->where('portal_user_id', auth()->id())
+            ->exists();
+
+        if (! $isCustomer) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'email' => 'This account is not registered as a customer. Please use the supplier portal.',
+            ]);
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));

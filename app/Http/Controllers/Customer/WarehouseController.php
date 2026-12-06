@@ -7,7 +7,6 @@ use App\Models\Customer;
 use App\Models\WarehouseBooking;
 use App\Models\WarehouseZone;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class WarehouseController extends Controller
@@ -90,9 +89,8 @@ class WarehouseController extends Controller
             ], 422);
         }
 
-        $days = (float) max(1, strtotime($validated['end_date']) - strtotime($validated['start_date'])) / 86400;
-        $totalCost = bcdiv(bcmul((string) $sizeM2, (string) $zone->rate_per_m2_day, 4), '1', 2);
-        $totalCost = (float) $totalCost; // simplified: rate * size (per day booking model)
+        $days = (float) max(1, (strtotime($validated['end_date']) - strtotime($validated['start_date'])) / 86400);
+        $totalCost = round($sizeM2 * (float) $zone->rate_per_m2_day * $days, 2);
 
         $booking = WarehouseBooking::create([
             'zone_id' => (int) $zone->id,

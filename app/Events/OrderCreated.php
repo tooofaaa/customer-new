@@ -2,7 +2,7 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -41,8 +41,8 @@ class OrderCreated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel("supplier:orders:{$this->supplierId}"),
-            new Channel('admin:orders:all'),
+            new PrivateChannel("supplier:orders:{$this->supplierId}"),
+            new PrivateChannel('admin:orders:all'),
         ];
     }
 

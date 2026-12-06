@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\AffiliateLink;
-use App\Models\AffiliateConversion;
 use App\Models\Customer;
 use App\Models\CustomerMembership;
 use App\Models\Order;
@@ -246,7 +244,7 @@ class CheckoutController extends Controller
                 'tax_rate' => $taxRate,
                 'tax_amount' => $taxAmount,
                 'total_cost' => $totalCost,
-                'status' => 'Pending',
+                'status' => 'pending',
                 'membership_tier' => $membershipTier,
                 'shipping_address' => $validated['shipping_address'] ?? null,
                 'shipping_city' => $validated['shipping_city'] ?? null,

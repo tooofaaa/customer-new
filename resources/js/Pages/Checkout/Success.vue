@@ -74,11 +74,11 @@ const statusClass = computed(() => {
                         </div>
                         <div class="flex justify-between text-sm border-b border-border pb-2">
                             <span class="text-text-secondary">VAT (15%)</span>
-                            <span class="text-text-primary">{{ formatCurrency(order.value.vat_amount ?? 0) }}</span>
+                            <span class="text-text-primary">{{ formatCurrency(order.vat_amount ?? 0) }}</span>
                         </div>
                         <div class="flex justify-between text-sm">
                             <span class="text-text-secondary">Total</span>
-                            <span class="font-bold text-text-primary">{{ formatCurrency(order.value.total ?? 0) }}</span>
+                            <span class="font-bold text-text-primary">{{ formatCurrency(order.total ?? 0) }}</span>
                         </div>
                     </div>
 
@@ -114,15 +114,15 @@ const statusClass = computed(() => {
                             <Clock class="w-4 h-4 text-text-tertiary shrink-0 mt-0.5" />
                             <div>
                                 <p class="text-xs font-semibold text-text-secondary uppercase tracking-wide">Placed On</p>
-                                <p class="text-sm text-text-primary">{{ order.value.created_at }}</p>
+                                <p class="text-sm text-text-primary">{{ order.created_at }}</p>
                             </div>
                         </div>
                         <div class="flex items-start gap-3">
                             <div class="w-4 h-4 rounded-full status-dot" :class="{
-                                'bg-status-success': order.value.status === 'delivered',
-                                'bg-status-warning': order.value.status === 'pending' || order.value.status === 'confirmed' || order.value.status === 'processing',
-                                'bg-status-info': order.value.status === 'shipped',
-                                'bg-status-danger': order.value.status === 'cancelled',
+                                'bg-status-success': order.status === 'delivered',
+                                'bg-status-warning': order.status === 'pending' || order.status === 'confirmed' || order.status === 'processing',
+                                'bg-status-info': order.status === 'shipped',
+                                'bg-status-danger': order.status === 'cancelled',
                             }" />
                             <div>
                                 <p class="text-xs font-semibold text-text-secondary uppercase tracking-wide">Status</p>
@@ -133,19 +133,19 @@ const statusClass = computed(() => {
                             <Truck class="w-4 h-4 text-text-tertiary shrink-0 mt-0.5" />
                             <div>
                                 <p class="text-xs font-semibold text-text-secondary uppercase tracking-wide">Shipping Method</p>
-                                <p class="text-sm text-text-primary">{{ order.value.shipping_method ?? 'Standard Delivery' }}</p>
+                                <p class="text-sm text-text-primary">{{ order.shipping_method ?? 'Standard Delivery' }}</p>
                             </div>
                         </div>
                         <div class="pt-4 border-t border-border">
                             <p class="text-xs font-semibold text-text-secondary uppercase tracking-wide mb-2">Shipping Address</p>
-                            <p class="text-sm text-text-secondary whitespace-pre-wrap">{{ order.value.shipping_address }}</p>
-                            <p class="text-sm text-text-secondary">{{ order.value.shipping_city }}, {{ order.value.shipping_postal_code }}</p>
+                            <p class="text-sm text-text-secondary whitespace-pre-wrap">{{ order.shipping_address }}</p>
+                            <p class="text-sm text-text-secondary">{{ order.shipping_city }}, {{ order.shipping_postal_code }}</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Tracking -->
-                <div v-if="order.value.tracking_number" class="card mt-6">
+                <div v-if="order.tracking_number" class="card mt-6">
                     <div class="section-header mb-3">
                         <h2 class="section-title">Track Your Order</h2>
                     </div>
@@ -153,9 +153,9 @@ const statusClass = computed(() => {
                         <Package class="w-5 h-5 text-text-tertiary" />
                         <div class="flex-1">
                             <p class="text-xs font-semibold text-text-secondary uppercase tracking-wide">Tracking Number</p>
-                            <p class="text-sm text-text-primary font-mono">{{ order.value.tracking_number }}</p>
+                            <p class="text-sm text-text-primary font-mono">{{ order.tracking_number }}</p>
                         </div>
-                        <Link :href="order.value.tracking_url" target="_blank" class="btn-primary px-4 py-2 text-xs flex items-center gap-1">
+                        <Link :href="order.tracking_url" target="_blank" class="btn-primary px-4 py-2 text-xs flex items-center gap-1">
                             Track <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </Link>
                     </div>
@@ -167,7 +167,7 @@ const statusClass = computed(() => {
                         <h2 class="section-title">Invoice</h2>
                     </div>
                     <button
-                        @click="router.get(route('orders.invoice', order.value.id))"
+                        @click="router.get(route('orders.invoice', order.id))"
                         class="w-full flex items-center justify-center gap-2 px-4 py-2 btn-secondary text-sm"
                     >
                         <Save class="w-4 h-4" />

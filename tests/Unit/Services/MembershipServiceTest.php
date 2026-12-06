@@ -124,12 +124,12 @@ beforeEach(function () {
 test('getLifetimeSpendSar: sums only non-cancelled statuses', function () {
     // Insert orders for customer id=1 across all statuses
     $rows = [
-        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'Pending',    'total_cost' => 100.00, 'po_code' => 'PO-001'],
-        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'Confirmed',   'total_cost' => 200.00, 'po_code' => 'PO-002'],
-        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'Delivered',   'total_cost' => 300.00, 'po_code' => 'PO-003'],
-        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'Cancelled',   'total_cost' => 999.00, 'po_code' => 'PO-004'],
-        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'Returned',    'total_cost' => 888.00, 'po_code' => 'PO-005'],
-        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'Refunded',    'total_cost' => 777.00, 'po_code' => 'PO-006'],
+        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'pending',    'total_cost' => 100.00, 'po_code' => 'PO-001'],
+        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'confirmed',   'total_cost' => 200.00, 'po_code' => 'PO-002'],
+        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'delivered',   'total_cost' => 300.00, 'po_code' => 'PO-003'],
+        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'cancelled',   'total_cost' => 999.00, 'po_code' => 'PO-004'],
+        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'returned',    'total_cost' => 888.00, 'po_code' => 'PO-005'],
+        ['user_id' => 1, 'customer_id' => 1, 'supplier_id' => 1, 'status' => 'refunded',    'total_cost' => 777.00, 'po_code' => 'PO-006'],
     ];
 
     foreach ($rows as $row) {
@@ -167,7 +167,7 @@ test('getLifetimeSpendSar: orders from other customers are excluded', function (
     ]);
     DB::table('orders')->insert([
         'user_id' => 2, 'customer_id' => 2, 'supplier_id' => 1,
-        'status' => 'Delivered', 'total_cost' => 500.00, 'po_code' => 'PO-OTHER',
+        'status' => 'delivered', 'total_cost' => 500.00, 'po_code' => 'PO-OTHER',
         'created_at' => now(), 'updated_at' => now(),
     ]);
 

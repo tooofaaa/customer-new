@@ -95,7 +95,7 @@ class OrderTest extends TestCase
             'user_id' => $this->user->id,
             'customer_id' => $this->customer->id,
             'supplier_id' => $this->supplier->id,
-            'status' => 'Pending',
+            'status' => 'pending',
             'total_cost' => 200.00,
             'subtotal' => 200.00,
             'tax_amount' => 0.00,
@@ -107,8 +107,8 @@ class OrderTest extends TestCase
     /** @test */
     public function test_order_list_returns_200(): void
     {
-        $this->createOrder(['status' => 'Delivered']);
-        $this->createOrder(['status' => 'Pending', 'po_code' => 'PO-20261205-00002']);
+        $this->createOrder(['status' => 'delivered']);
+        $this->createOrder(['status' => 'pending', 'po_code' => 'PO-20261205-00002']);
 
         $response = $this->actingAs($this->user)->get('/orders');
 
@@ -118,7 +118,7 @@ class OrderTest extends TestCase
     /** @test */
     public function test_order_show_returns_order_details_with_line_items(): void
     {
-        $orderId = $this->createOrder(['status' => 'Delivered']);
+        $orderId = $this->createOrder(['status' => 'delivered']);
 
         DB::table('order_items')->insert([
             'order_id' => $orderId,
@@ -140,7 +140,7 @@ class OrderTest extends TestCase
     /** @test */
     public function test_cancel_order_within_30_min_window_changes_status_to_cancelled(): void
     {
-        $orderId = $this->createOrder(['status' => 'Pending']);
+        $orderId = $this->createOrder(['status' => 'pending']);
 
         $response = $this->actingAs($this->user)->csrfPost('/orders/' . $orderId . '/cancel');
 
@@ -149,12 +149,12 @@ class OrderTest extends TestCase
 
         $this->assertDatabaseHas('orders', [
             'id' => $orderId,
-            'status' => 'Cancelled',
+            'status' => 'cancelled',
         ]);
         $this->assertDatabaseHas('order_status_history', [
             'order_id' => $orderId,
-            'old_status' => 'Pending',
-            'new_status' => 'Cancelled',
+            'old_status' => 'pending',
+            'new_status' => 'cancelled',
         ]);
     }
 
@@ -162,7 +162,7 @@ class OrderTest extends TestCase
     public function test_cancel_order_outside_window_returns_422(): void
     {
         $orderId = $this->createOrder([
-            'status' => 'Pending',
+            'status' => 'pending',
             'po_code' => 'PO-20261205-00003',
             'created_at' => now()->subMinutes(31),
             'updated_at' => now()->subMinutes(31),
@@ -174,14 +174,14 @@ class OrderTest extends TestCase
 
         $this->assertDatabaseHas('orders', [
             'id' => $orderId,
-            'status' => 'Pending',
+            'status' => 'pending',
         ]);
     }
 
     /** @test */
     public function test_confirm_delivery_changes_status_to_delivered_and_updates_membership(): void
     {
-        $orderId = $this->createOrder(['status' => 'Shipped']);
+        $orderId = $this->createOrder(['status' => 'shipped']);
 
         $response = $this->actingAs($this->user)->csrfPost('/orders/' . $orderId . '/confirm-delivery');
 
@@ -190,12 +190,12 @@ class OrderTest extends TestCase
 
         $this->assertDatabaseHas('orders', [
             'id' => $orderId,
-            'status' => 'Delivered',
+            'status' => 'delivered',
         ]);
         $this->assertDatabaseHas('order_status_history', [
             'order_id' => $orderId,
-            'old_status' => 'Shipped',
-            'new_status' => 'Delivered',
+            'old_status' => 'shipped',
+            'new_status' => 'delivered',
         ]);
     }
 

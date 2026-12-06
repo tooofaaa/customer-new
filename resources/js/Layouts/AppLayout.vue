@@ -127,7 +127,7 @@ onMounted(() => {
     }
 
     const listen = (channel, event, handler) => {
-        echo.channel(channel).listen(event, handler);
+        echo.private(channel).listen(event, handler);
     };
 
     // Customer-facing realtime channels.
@@ -153,10 +153,10 @@ onMounted(() => {
     });
 
     // Warehouse zone capacity (global channels, no user id).
-    echo.channel('customer:warehouse:zones').listen('WarehouseCapacityChanged', (e) => {
+    echo.private('customer:warehouse:zones').listen('WarehouseCapacityChanged', (e) => {
         console.log('[echo] customer:warehouse:zones', e);
     });
-    echo.channel('supplier:warehouse:zones').listen('WarehouseCapacityChanged', (e) => {
+    echo.private('supplier:warehouse:zones').listen('WarehouseCapacityChanged', (e) => {
         console.log('[echo] supplier:warehouse:zones', e);
     });
 });

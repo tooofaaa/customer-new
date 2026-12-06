@@ -44,28 +44,28 @@ const tierConfig = {
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-semibold text-text-primary mb-1">Current Tier</h2>
-                    <span :class="tierConfig[currentTier.value].class ?? 'badge-neutral'"
+                    <span :class="tierConfig[currentTier].class ?? 'badge-neutral'"
                           class="badge text-xs font-medium uppercase tracking-wide mb-2 inline-block">
-                        {{ tierConfig[currentTier.value].label }}
+                        {{ tierConfig[currentTier].label }}
                     </span>
                     <p class="text-xs text-text-secondary">
-                        Lifetime spend: {{ formatCurrency(currentSpend.value) }}
+                        Lifetime spend: {{ formatCurrency(currentSpend) }}
                     </p>
                 </div>
-                <div class="w-16 h-16 rounded-full border-4" :class="tierConfig[currentTier.value].border">
+                <div class="w-16 h-16 rounded-full border-4" :class="tierConfig[currentTier].border">
                     <div class="flex h-full w-full items-center justify-center rounded-full">
-                        <Star class="w-8 h-8" :class="tierConfig[currentTier.value].color" />
+                        <Star class="w-8 h-8" :class="tierConfig[currentTier].color" />
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Progress to next tier -->
-        <div v-if="nextTier.value" class="card mb-6">
+        <div v-if="nextTier" class="card mb-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-base font-semibold text-text-primary mb-1">Progress to {{ tierConfig[nextTier.value].label }}</h2>
-                    <p class="text-xs text-text-secondary">Spend {{ formatCurrency(spendToNext.value) }} more to upgrade</p>
+                    <h2 class="text-base font-semibold text-text-primary mb-1">Progress to {{ tierConfig[nextTier].label }}</h2>
+                    <p class="text-xs text-text-secondary">Spend {{ formatCurrency(spendToNext) }} more to upgrade</p>
                 </div>
                 <span class="text-sm font-medium text-text-primary">{{ progressPercent.toFixed(0) }}%</span>
             </div>
@@ -84,7 +84,7 @@ const tierConfig = {
                         stroke="hsl(var(--accent))"
                         stroke-width="8"
                         stroke-linecap="round"
-                        :style="{ strokeDasharray: progressPercent.value + ' 100' }"
+                        :style="{ strokeDasharray: progressPercent + ' 100' }"
                         class="transition-all duration-700 ease-out"
                     />
                 </svg>
@@ -92,20 +92,20 @@ const tierConfig = {
             <div class="w-full bg-surface-overlay rounded-full h-2 overflow-hidden mb-2">
                 <div
                     class="bg-brand-solid h-full rounded-full transition-all duration-700 ease-out"
-                    :style="{ width: progressPercent.value + '%' }"
+                    :style="{ width: progressPercent + '%' }"
                 />
             </div>
             <p class="text-xs text-text-tertiary text-center">
-                {{ formatCurrency(currentSpend.value) }} / {{ formatCurrency(nextThreshold.value) }} spent this year
+                {{ formatCurrency(currentSpend) }} / {{ formatCurrency(nextThreshold) }} spent this year
             </p>
         </div>
 
-        <div v-if="nextTier.value && progressPercent.value >= 100" class="card mb-6 border-status-success/20 bg-status-success/10">
+        <div v-if="nextTier && progressPercent >= 100" class="card mb-6 border-status-success/20 bg-status-success/10">
             <div class="flex items-center gap-3">
                 <Crown class="w-5 h-5 text-status-warning" />
                 <div class="flex-1">
                     <h3 class="text-sm font-semibold text-text-primary mb-1">Ready to Upgrade!</h3>
-                    <p class="text-xs text-text-secondary">You've reached the spend threshold for {{ tierConfig[nextTier.value].label }} tier.</p>
+                    <p class="text-xs text-text-secondary">You've reached the spend threshold for {{ tierConfig[nextTier].label }} tier.</p>
                 </div>
             </div>
         </div>

@@ -14,7 +14,7 @@ const userType = page.props.auth?.user?.role_type ?? 'customer';
 
 onMounted(() => {
     // Subscribe to user's notification channels
-    echo.channel(`customer:orders:${userId}`).listen('OrderStatusChanged', (e) => {
+    echo.private(`customer:orders:${userId}`).listen('OrderStatusChanged', (e) => {
         notifications.value.unshift({
             type: 'order_status',
             title: 'Order Status Updated',
@@ -25,7 +25,7 @@ onMounted(() => {
         unreadCount.value = notifications.value.filter((n) => !n.read).length;
     });
 
-    echo.channel(`supplier:orders:${userId}`).listen('OrderCreated', (e) => {
+    echo.private(`supplier:orders:${userId}`).listen('OrderCreated', (e) => {
         notifications.value.unshift({
             type: 'order_created',
             title: 'New Order Received',
@@ -36,7 +36,7 @@ onMounted(() => {
         unreadCount.value = notifications.value.filter((n) => !n.read).length;
     });
 
-    echo.channel(`supplier:wallet:${userId}`).listen('WalletTransactionCreated', (e) => {
+    echo.private(`supplier:wallet:${userId}`).listen('WalletTransactionCreated', (e) => {
         notifications.value.unshift({
             type: 'wallet_transaction',
             title: 'Wallet Transaction',

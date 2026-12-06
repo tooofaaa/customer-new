@@ -96,7 +96,7 @@ const stepValid = computed(() => {
         <div class="mb-6">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-medium text-text-secondary">
-                    Step {{ currentStep.value + 1 }} of {{ steps.length }}
+                    Step {{ currentStep + 1 }} of {{ steps.length }}
                 </span>
                 <span class="text-xs font-medium text-text-secondary">
                     {{ current.label }}
@@ -112,7 +112,7 @@ const stepValid = computed(() => {
 
         <div class="card max-w-2xl mx-auto">
             <!-- Step content -->
-            <div v-if="currentStep.value === 0" class="p-6">
+            <div v-if="currentStep === 0" class="p-6">
                 <div class="section-header mb-6">
                     <h2 class="section-title">Company Details</h2>
                 </div>
@@ -167,7 +167,7 @@ const stepValid = computed(() => {
                 </div>
             </div>
 
-            <div v-else-if="currentStep.value === 1" class="p-6">
+            <div v-else-if="currentStep === 1" class="p-6">
                 <div class="section-header mb-6">
                     <h2 class="section-title">Contact Information</h2>
                 </div>
@@ -218,7 +218,7 @@ const stepValid = computed(() => {
                 </div>
             </div>
 
-            <div v-else-if="currentStep.value === 2" class="p-6">
+            <div v-else-if="currentStep === 2" class="p-6">
                 <div class="section-header mb-6">
                     <h2 class="section-title">Documents</h2>
                     <p class="text-sm text-text-secondary mb-4">
@@ -256,7 +256,7 @@ const stepValid = computed(() => {
                 </div>
             </div>
 
-            <div v-else-if="currentStep.value === 3" class="p-6">
+            <div v-else-if="currentStep === 3" class="p-6">
                 <div class="section-header mb-6">
                     <h2 class="section-title">Review & Submit</h2>
                 </div>

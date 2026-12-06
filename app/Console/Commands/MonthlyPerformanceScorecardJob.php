@@ -22,7 +22,7 @@ class MonthlyPerformanceScorecardJob extends Command
                 ->get();
 
             $totalOrders = $orders->count();
-            $confirmedOrders = $orders->where('status', 'Confirmed')->count() + $orders->where('status', 'Shipped')->count() + $orders->where('status', 'Delivered')->count();
+            $confirmedOrders = $orders->where('status', 'confirmed')->count() + $orders->where('status', 'shipped')->count() + $orders->where('status', 'delivered')->count();
             $rejectedOrders  = $orders->where('status', 'rejected')->count();
             $acceptanceRate  = $totalOrders > 0 ? round(($confirmedOrders / $totalOrders) * 100, 2) : 0;
 
@@ -44,17 +44,19 @@ class MonthlyPerformanceScorecardJob extends Command
             $periodStart = Carbon::now()->startOfMonth()->toDateString();
             $periodEnd   = Carbon::now()->endOfMonth()->toDateString();
 
-            DB::table('performance_scorecards')->upsert([
+            DB::table('performance_scorecards')->updateOrInsert(
                 [
                     'supplier_id'  => $supplier->id,
                     'period_start' => $periodStart,
+                ],
+                [
                     'period_end'   => $periodEnd,
                     'metrics_json' => $metrics,
                     'grade'        => $grade,
                     'created_at'   => now(),
                     'updated_at'   => now(),
-                ],
-            ], ['supplier_id', 'period_start'], ['metrics_json', 'grade', 'updated_at']);
+                ]
+            );
         }
 
         $this->info("Performance scorecards calculated for {$suppliers->count()} supplier(s).");

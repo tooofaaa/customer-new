@@ -31,7 +31,7 @@ const removeCoupon = () => {
 };
 
 const updateQty = (itemId, delta) => {
-    router.patch(route('cart.update', { item: itemId }), { quantity: Math.max(0, (cart.items?.find(i => i.id === itemId)?.quantity ?? 1) + delta) }, {
+    router.patch(route('cart.update', { item: itemId }), { quantity: Math.max(0, (cart.value.items?.find(i => i.id === itemId)?.quantity ?? 1) + delta) }, {
         preserveScroll: true,
     });
 };
@@ -44,7 +44,7 @@ const removeItem = (itemId) => {
 
 const suppliers = computed(() => {
     const map = new Map();
-    (cart.items ?? []).forEach(item => {
+    (cart.value.items ?? []).forEach(item => {
         const sid = item.supplier_id;
         if (!map.has(sid)) map.set(sid, { name: item.supplier_name, items: [], subtotal: 0 });
         const g = map.get(sid);
@@ -55,11 +55,11 @@ const suppliers = computed(() => {
 });
 
 const itemsSubtotal = computed(() => {
-    return (cart.items ?? []).reduce((sum, i) => sum + ((i.unit_price ?? 0) * (i.quantity ?? 1)), 0);
+    return (cart.value.items ?? []).reduce((sum, i) => sum + ((i.unit_price ?? 0) * (i.quantity ?? 1)), 0);
 });
 
-const membershipDiscount = computed(() => cart.membership_discount ?? 0);
-const couponDiscount = computed(() => cart.coupon_discount ?? 0);
+const membershipDiscount = computed(() => cart.value.membership_discount ?? 0);
+const couponDiscount = computed(() => cart.value.coupon_discount ?? 0);
 const vatAmount = computed(() => cart.value.vat_amount ?? 0);
 const grandTotal = computed(() => cart.value.total ?? 0);
 const subtotalAfterDiscounts = computed(() => Math.max(0, itemsSubtotal.value - membershipDiscount.value - couponDiscount.value));
@@ -164,26 +164,26 @@ const subtotalAfterDiscounts = computed(() => Math.max(0, itemsSubtotal.value - 
                     <div class="space-y-3 mb-5">
                         <div class="flex justify-between text-sm">
                             <span class="text-text-secondary">Subtotal</span>
-                            <span class="text-text-primary">{{ formatCurrency(itemsSubtotal.value) }}</span>
+                            <span class="text-text-primary">{{ formatCurrency(itemsSubtotal) }}</span>
                         </div>
-                        <div v-if="membershipDiscount.value > 0" class="flex justify-between text-sm">
+                        <div v-if="membershipDiscount > 0" class="flex justify-between text-sm">
                             <span class="text-text-secondary">Membership Discount</span>
-                            <span class="text-status-success font-medium">- {{ formatCurrency(membershipDiscount.value) }}</span>
+                            <span class="text-status-success font-medium">- {{ formatCurrency(membershipDiscount) }}</span>
                         </div>
-                        <div v-if="couponDiscount.value > 0" class="flex justify-between text-sm">
+                        <div v-if="couponDiscount > 0" class="flex justify-between text-sm">
                             <span class="text-text-secondary">Coupon Discount</span>
-                            <span class="text-status-success font-medium">- {{ formatCurrency(couponDiscount.value) }}</span>
+                            <span class="text-status-success font-medium">- {{ formatCurrency(couponDiscount) }}</span>
                         </div>
                         <div class="flex justify-between text-sm border-t border-border pt-2">
-                            <span class="text-text-secondary">VAT (15%)</span>
-                            <span class="text-text-primary">{{ formatCurrency(vatAmount.value) }}</span>
+                            <span class="text-text-secondary">VAT ({{ cart.vat_rate ?? 15 }}%)</span>
+                            <span class="text-text-primary">{{ formatCurrency(vatAmount) }}</span>
                         </div>
                     </div>
 
                     <div class="border-t border-border pt-4 mb-5">
                         <div class="flex justify-between text-base font-bold text-text-primary">
                             <span>Total</span>
-                            <span>{{ formatCurrency(grandTotal.value) }}</span>
+                            <span>{{ formatCurrency(grandTotal) }}</span>
                         </div>
                     </div>
 

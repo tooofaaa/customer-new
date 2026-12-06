@@ -16,7 +16,7 @@ class MembershipService
     {
         $spend = DB::table('orders')
             ->where('customer_id', $customerId)
-            ->whereNotIn('status', ['Cancelled', 'Returned', 'Refunded'])
+            ->whereRaw('LOWER(status) NOT IN (?, ?, ?)', ['cancelled', 'returned', 'refunded'])
             ->sum('total_cost');
 
         return (float) ($spend ?? 0);

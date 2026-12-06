@@ -70,7 +70,7 @@ function makeOrder(array $overrides = []): int
         'user_id'     => 1,
         'customer_id' => 1,
         'supplier_id' => 1,
-        'status'      => 'Pending',
+        'status'      => 'pending',
         'total_cost'  => 500.00,
         'created_at'  => now(),
         'updated_at'  => now(),
@@ -95,7 +95,7 @@ test('po_code column enforces uniqueness', function () {
         'user_id'     => 1,
         'customer_id' => 1,
         'supplier_id' => 1,
-        'status'      => 'Pending',
+        'status'      => 'pending',
         'total_cost'  => 100.00,
         'created_at'  => now(),
         'updated_at'  => now(),
@@ -105,37 +105,37 @@ test('po_code column enforces uniqueness', function () {
 // ── updateStatus() — portable, fully testable with SQLite ────────────────
 
 test('updateStatus: changes the order status in the orders table', function () {
-    $orderId = makeOrder(['status' => 'Pending']);
+    $orderId = makeOrder(['status' => 'pending']);
 
-    OrderService::updateStatus($orderId, 'Confirmed', 1);
+    OrderService::updateStatus($orderId, 'confirmed', 1);
 
     $order = DB::table('orders')->where('id', $orderId)->first();
 
-    expect($order->status)->toBe('Confirmed');
+    expect($order->status)->toBe('confirmed');
 });
 
 test('updateStatus: writes an order_status_history row', function () {
-    $orderId = makeOrder(['status' => 'Pending']);
+    $orderId = makeOrder(['status' => 'pending']);
 
-    OrderService::updateStatus($orderId, 'Processing', 1, 'Moving to fulfilment');
+    OrderService::updateStatus($orderId, 'processing', 1, 'Moving to fulfilment');
 
     $history = DB::table('order_status_history')
         ->where('order_id', $orderId)
         ->first();
 
     expect($history)->not->toBeNull()
-        ->and($history->old_status)->toBe('Pending')
-        ->and($history->new_status)->toBe('Processing')
+        ->and($history->old_status)->toBe('pending')
+        ->and($history->new_status)->toBe('processing')
         ->and($history->notes)->toBe('Moving to fulfilment')
         ->and((int) $history->actor_id)->toBe(1);
 });
 
 test('updateStatus: each transition appends a new history row', function () {
-    $orderId = makeOrder(['status' => 'Pending']);
+    $orderId = makeOrder(['status' => 'pending']);
 
-    OrderService::updateStatus($orderId, 'Confirmed',   1);
-    OrderService::updateStatus($orderId, 'Processing',  1);
-    OrderService::updateStatus($orderId, 'Shipped',     1);
+    OrderService::updateStatus($orderId, 'confirmed',   1);
+    OrderService::updateStatus($orderId, 'processing',  1);
+    OrderService::updateStatus($orderId, 'shipped',     1);
 
     $count = DB::table('order_status_history')->where('order_id', $orderId)->count();
 
@@ -143,7 +143,7 @@ test('updateStatus: each transition appends a new history row', function () {
 });
 
 test('updateStatus: throws when order id does not exist', function () {
-    OrderService::updateStatus(99999, 'Confirmed', 1);
+    OrderService::updateStatus(99999, 'confirmed', 1);
 })->throws(\Exception::class, 'Order not found: 99999');
 
 // ── createOrder() — documented skip: requires PostgreSQL ─────────────────

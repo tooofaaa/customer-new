@@ -85,7 +85,7 @@ const transactionTypeClass = (type) => {
                     <span class="stat-label">Available Balance</span>
                     <Wallet class="w-4 h-4 text-status-success" />
                 </div>
-                <div class="stat-value">{{ formatCurrency(availableBalance.value) }}</div>
+                <div class="stat-value">{{ formatCurrency(availableBalance) }}</div>
                 <div class="stat-delta mt-1 text-status-success">Ready to use</div>
             </div>
             <div class="stat-card">
@@ -93,7 +93,7 @@ const transactionTypeClass = (type) => {
                     <span class="stat-label">Pending Balance</span>
                     <Clock class="w-4 h-4 text-status-warning" />
                 </div>
-                <div class="stat-value">{{ formatCurrency(pendingBalance.value) }}</div>
+                <div class="stat-value">{{ formatCurrency(pendingBalance) }}</div>
                 <div class="stat-delta mt-1 text-status-warning">Processing orders</div>
             </div>
         </div>

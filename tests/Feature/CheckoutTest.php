@@ -105,7 +105,7 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseHas('orders', [
             'customer_id' => $this->customer->id,
-            'status' => 'Pending',
+            'status' => 'pending',
         ]);
 
         $order = DB::table('orders')->where('customer_id', $this->customer->id)->latest()->first();

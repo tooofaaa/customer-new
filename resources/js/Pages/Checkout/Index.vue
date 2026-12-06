@@ -33,13 +33,13 @@ const deliveryMethods = [
 const selectedMethod = computed(() => deliveryMethods.find(m => m.id === form.delivery_method));
 
 const itemsSubtotal = computed(() => {
-    return (cart.items ?? []).reduce((sum, i) => sum + ((i.unit_price ?? 0) * (i.quantity ?? 1)), 0);
+    return (cart.value.items ?? []).reduce((sum, i) => sum + ((i.unit_price ?? 0) * (i.quantity ?? 1)), 0);
 });
 
-const membershipDiscount = computed(() => cart.membership_discount ?? 0);
-const couponDiscount = computed(() => cart.coupon_discount ?? 0);
+const membershipDiscount = computed(() => cart.value.membership_discount ?? 0);
+const couponDiscount = computed(() => cart.value.coupon_discount ?? 0);
 const subtotalAfterDiscounts = computed(() => Math.max(0, itemsSubtotal.value - membershipDiscount.value - couponDiscount.value));
-const vatAmount = computed(() => Math.round(subtotalAfterDiscounts.value * 0.15 * 100) / 100);
+const vatAmount = computed(() => Math.round(subtotalAfterDiscounts.value * ((cart.value.tax_rate ?? 15) / 100) * 100) / 100);
 const shippingCost = computed(() => selectedMethod.value?.price ?? 0);
 const grandTotal = computed(() => subtotalAfterDiscounts.value + vatAmount.value + shippingCost.value);
 
@@ -75,21 +75,21 @@ const submitOrder = () => {
                     <div
                         :class="[
                             'w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium border transition-colors',
-                            step.value >= s ? 'bg-brand-solid text-white border-brand' : 'bg-surface-overlay text-text-tertiary border-border',
+                            step >= s ? 'bg-brand-solid text-white border-brand' : 'bg-surface-overlay text-text-tertiary border-border',
                         ]"
                     >
                         {{ s }}
                     </div>
-                    <span :class="step.value >= s ? 'text-text-primary font-medium' : 'text-text-tertiary'">
+                    <span :class="step >= s ? 'text-text-primary font-medium' : 'text-text-tertiary'">
                         {{ s === 1 ? 'Review' : s === 2 ? 'Confirm' : 'Success' }}
                     </span>
-                    <div v-if="s < 3" class="w-4 h-0.5" :class="step.value > s ? 'bg-brand-solid' : 'bg-surface-overlay'" />
+                    <div v-if="s < 3" class="w-4 h-0.5" :class="step > s ? 'bg-brand-solid' : 'bg-surface-overlay'" />
                 </div>
             </div>
         </div>
 
         <!-- Step 1: Review -->
-        <div v-if="step.value === 1" class="space-y-6">
+        <div v-if="step === 1" class="space-y-6">
             <!-- Shipping address -->
             <div class="card">
                 <div class="section-header mb-4">
@@ -167,29 +167,29 @@ const submitOrder = () => {
                 <div class="space-y-3">
                     <div class="flex justify-between text-sm">
                         <span class="text-text-secondary">Subtotal</span>
-                        <span class="text-text-primary">{{ formatCurrency(itemsSubtotal.value) }}</span>
+                        <span class="text-text-primary">{{ formatCurrency(itemsSubtotal) }}</span>
                     </div>
-                    <div v-if="membershipDiscount.value > 0" class="flex justify-between text-sm">
+                    <div v-if="membershipDiscount > 0" class="flex justify-between text-sm">
                         <span class="text-text-secondary">Membership Discount</span>
-                        <span class="text-status-success font-medium">- {{ formatCurrency(membershipDiscount.value) }}</span>
+                        <span class="text-status-success font-medium">- {{ formatCurrency(membershipDiscount) }}</span>
                     </div>
-                    <div v-if="couponDiscount.value > 0" class="flex justify-between text-sm">
+                    <div v-if="couponDiscount > 0" class="flex justify-between text-sm">
                         <span class="text-text-secondary">Coupon Discount</span>
-                        <span class="text-status-success font-medium">- {{ formatCurrency(couponDiscount.value) }}</span>
+                        <span class="text-status-success font-medium">- {{ formatCurrency(couponDiscount) }}</span>
                     </div>
                     <div class="flex justify-between text-sm border-t border-border pt-2">
-                        <span class="text-text-secondary">VAT (15%)</span>
-                        <span class="text-text-primary">{{ formatCurrency(vatAmount.value) }}</span>
+                        <span class="text-text-secondary">VAT ({{ cart.tax_rate ?? 15 }}%)</span>
+                        <span class="text-text-primary">{{ formatCurrency(vatAmount) }}</span>
                     </div>
                     <div class="flex justify-between text-sm">
                         <span class="text-text-secondary">Delivery</span>
-                        <span class="text-text-primary">{{ formatCurrency(shippingCost.value) }}</span>
+                        <span class="text-text-primary">{{ formatCurrency(shippingCost) }}</span>
                     </div>
                 </div>
                 <div class="border-t border-border pt-4 mb-4">
                     <div class="flex justify-between text-lg font-bold text-text-primary">
                         <span>Total</span>
-                        <span>{{ formatCurrency(grandTotal.value) }}</span>
+                        <span>{{ formatCurrency(grandTotal) }}</span>
                     </div>
                 </div>
 
@@ -206,17 +206,17 @@ const submitOrder = () => {
                             Use Wallet Balance
                         </label>
                         <span class="ml-auto text-xs text-text-secondary">
-                            Available: {{ formatCurrency(walletBalance.value) }}
+                            Available: {{ formatCurrency(walletBalance) }}
                         </span>
                     </div>
                     <div v-if="form.use_wallet" class="p-3 rounded-lg bg-surface-overlay border border-border">
                         <div class="flex justify-between text-sm mb-1">
                             <span class="text-text-secondary">Wallet Debit</span>
-                            <span class="text-status-success font-medium">- {{ formatCurrency(walletDebit.value) }}</span>
+                            <span class="text-status-success font-medium">- {{ formatCurrency(walletDebit) }}</span>
                         </div>
                         <div class="flex justify-between text-sm font-medium">
                             <span class="text-text-primary">Payable</span>
-                            <span class="text-text-primary">{{ formatCurrency(payableAfterWallet.value) }}</span>
+                            <span class="text-text-primary">{{ formatCurrency(payableAfterWallet) }}</span>
                         </div>
                     </div>
                 </div>
@@ -224,7 +224,7 @@ const submitOrder = () => {
         </div>
 
         <!-- Step 2: Confirm -->
-        <div v-if="step.value === 2" class="space-y-6">
+        <div v-if="step === 2" class="space-y-6">
             <div class="card">
                 <div class="section-header mb-4">
                     <h2 class="section-title">Review Order</h2>
@@ -249,7 +249,7 @@ const submitOrder = () => {
                             <Truck class="w-4 h-4 text-text-tertiary" />
                             <span class="text-xs font-semibold text-text-primary uppercase tracking-wide">Delivery</span>
                         </div>
-                        <p class="text-sm text-text-secondary">{{ selectedMethod.value.label }} — {{ selectedMethod.value.eta }}</p>
+                        <p class="text-sm text-text-secondary">{{ selectedMethod.label }} — {{ selectedMethod.eta }}</p>
                     </div>
                 </div>
             </div>
@@ -276,32 +276,32 @@ const submitOrder = () => {
                 <div class="space-y-3">
                     <div class="flex justify-between text-sm">
                         <span class="text-text-secondary">Subtotal</span>
-                        <span class="text-text-primary">{{ formatCurrency(itemsSubtotal.value) }}</span>
+                        <span class="text-text-primary">{{ formatCurrency(itemsSubtotal) }}</span>
                     </div>
-                    <div v-if="membershipDiscount.value > 0" class="flex justify-between text-sm">
+                    <div v-if="membershipDiscount > 0" class="flex justify-between text-sm">
                         <span class="text-text-secondary">Membership Discount</span>
-                        <span class="text-status-success font-medium">- {{ formatCurrency(membershipDiscount.value) }}</span>
+                        <span class="text-status-success font-medium">- {{ formatCurrency(membershipDiscount) }}</span>
                     </div>
-                    <div v-if="couponDiscount.value > 0" class="flex justify-between text-sm">
+                    <div v-if="couponDiscount > 0" class="flex justify-between text-sm">
                         <span class="text-text-secondary">Coupon Discount</span>
-                        <span class="text-status-success font-medium">- {{ formatCurrency(couponDiscount.value) }}</span>
+                        <span class="text-status-success font-medium">- {{ formatCurrency(couponDiscount) }}</span>
                     </div>
                     <div class="flex justify-between text-sm border-t border-border pt-2">
-                        <span class="text-text-secondary">VAT (15%)</span>
-                        <span class="text-text-primary">{{ formatCurrency(vatAmount.value) }}</span>
+                        <span class="text-text-secondary">VAT ({{ cart.tax_rate ?? 15 }}%)</span>
+                        <span class="text-text-primary">{{ formatCurrency(vatAmount) }}</span>
                     </div>
                     <div class="flex justify-between text-sm">
                         <span class="text-text-secondary">Delivery</span>
-                        <span class="text-text-primary">{{ formatCurrency(shippingCost.value) }}</span>
+                        <span class="text-text-primary">{{ formatCurrency(shippingCost) }}</span>
                     </div>
-                    <div v-if="walletDebit.value > 0" class="flex justify-between text-sm text-status-success">
+                    <div v-if="walletDebit > 0" class="flex justify-between text-sm text-status-success">
                         <span class="text-text-secondary">Wallet Debit</span>
-                        <span class="font-medium">- {{ formatCurrency(walletDebit.value) }}</span>
+                        <span class="font-medium">- {{ formatCurrency(walletDebit) }}</span>
                     </div>
                     <div class="border-t border-border pt-2">
                         <div class="flex justify-between text-lg font-bold text-text-primary">
                             <span>Total to Pay</span>
-                            <span>{{ formatCurrency(payableAfterWallet.value) }}</span>
+                            <span>{{ formatCurrency(payableAfterWallet) }}</span>
                         </div>
                     </div>
                 </div>
@@ -323,7 +323,7 @@ const submitOrder = () => {
         </div>
 
         <!-- Step 3: Success (redirect) -->
-        <div v-if="step.value === 3" class="text-center py-20">
+        <div v-if="step === 3" class="text-center py-20">
             <ShieldCheck class="w-16 h-16 text-status-success mx-auto mb-6" />
             <h2 class="text-xl font-bold text-text-primary mb-2">Order Placed!</h2>
             <p class="text-sm text-text-secondary mb-6">Thank you for your purchase. You'll receive a confirmation shortly.</p>
